@@ -1,39 +1,45 @@
-TERTULIA — app web para iPhone (no necesita Xcode ni modo desarrollador)
-=====================================================================
+TERTULIA 2.0 — versión web (no necesita Xcode ni modo desarrollador)
+===================================================================
 
-Esta carpeta no se compila: se publica en internet y se instala desde Safari.
-Se usa GitHub Pages (gratis) con tu cuenta de GitHub.
+Es la misma app que la de Xcode: Libros, Estadísticas y Ajustes; escáner del
+código de barras, búsqueda por título, ficha completa, sinopsis, «Leer gratis»,
+citas, notas de la reunión y copia de seguridad.
 
-1. PUBLICARLA (una sola vez, desde el ordenador)
-   a) Entra en github.com con tu cuenta.
-   b) Pulsa "+" (arriba a la derecha) > "New repository".
-      - Repository name: tertulia
-      - Marca "Public".
-      - Pulsa "Create repository".
-   c) En la página del repositorio, pulsa "uploading an existing file".
-   d) Arrastra TODOS los archivos de esta carpeta (no la carpeta en sí):
-      index.html, sw.js, manifest.webmanifest, apple-touch-icon.png,
-      icon-192.png, icon-512.png, icon.svg, LEEME.txt
-      Pulsa "Commit changes".
-   e) Ve a "Settings" > "Pages".
-      - Source: "Deploy from a branch"
-      - Branch: "main" y carpeta "/ (root)" > "Save".
-   f) Espera uno o dos minutos. La dirección será:
-      https://TU-USUARIO.github.io/tertulia/
+Única diferencia: los avisos los da ahora el Calendario del iPhone.
+En la ficha de cada libro, pulsa «Añadir avisos al Calendario».
 
-2. INSTALARLA EN EL IPHONE DE TU MUJER
-   a) Abre esa dirección en SAFARI (no en Chrome).
-   b) Botón Compartir (cuadrado con flecha) > "Añadir a pantalla de inicio" > "Añadir".
-   c) Ábrela siempre desde ese icono. Funciona también sin conexión.
 
-3. IMPORTANTE SOBRE LOS DATOS
-   - Los libros se guardan solo en ese iPhone, dentro de la app.
-   - NO borres el icono de la pantalla de inicio: se borrarían los libros.
-   - Haz de vez en cuando: Ajustes (rueda) > "Hacer copia de seguridad"
-     y guarda el archivo en Archivos/iCloud o envíatelo por WhatsApp.
-   - Para pasar los libros a otro iPhone: "Recuperar desde una copia".
+0. ANTES DE APAGAR EL MODO DESARROLLADOR (para no perder los libros)
+   En la Tertulia ANTIGUA: Ajustes > Guardar copia de seguridad > guárdala
+   en iCloud Drive (Archivos). Después la recuperas en la nueva (paso 3).
 
-4. ACTUALIZAR LA APP EN EL FUTURO
-   - Sube los archivos nuevos al mismo repositorio (sustituyen a los viejos).
-   - En sw.js, cambia 'tertulia-v1' por 'tertulia-v2' (v3, etc.).
-   - Los libros guardados no se pierden al actualizar.
+
+1. PUBLICARLA EN GITHUB (desde el Mac)
+   a) Descomprime Tertulia.zip.
+   b) github.com > «+» > New repository > nombre: tertulia > Public > Create repository.
+   c) Pulsa «uploading an existing file», arrastra los archivos de la carpeta
+      (no la carpeta) y pulsa «Commit changes».
+   d) Settings > Pages > Source: «Deploy from a branch» > Branch: main, / (root) > Save.
+   e) En 1-2 minutos estará en: https://TU-USUARIO.github.io/tertulia/
+
+
+2. INSTALARLA EN EL IPHONE
+   Abre la dirección en SAFARI > Compartir > «Añadir a pantalla de inicio».
+   Ábrela siempre desde ese icono. La primera vez que escanees, acepta el
+   permiso de la cámara.
+
+
+3. RECUPERAR LOS LIBROS DE LA TERTULIA ANTIGUA
+   En la nueva: Ajustes > Recuperar copia de seguridad > elige la copia del paso 0.
+   Entran todos los libros, con portadas, fechas, comentarios y notas.
+   Cuando lo compruebes, ya puedes borrar la Tertulia de Xcode.
+
+
+IMPORTANTE
+   - Los libros se guardan solo en ese iPhone. No borres el icono de la pantalla
+     de inicio sin hacer antes una copia de seguridad.
+   - Escanear y buscar libros necesita internet; lo demás funciona sin conexión.
+
+ACTUALIZAR EN EL FUTURO
+   Sube los archivos nuevos al mismo repositorio y, en sw.js, sube el número
+   de 'tertulia-v2' a 'tertulia-v3'. Los libros guardados no se pierden.
