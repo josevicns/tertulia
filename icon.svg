@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8E3B2E"/>
+      <stop offset="1" stop-color="#5E2219"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <!-- Bocadillo de conversación -->
+  <path d="M560 150 h300 a50 50 0 0 1 50 50 v150 a50 50 0 0 1 -50 50 h-170 l-80 70 v-70 h-50 a50 50 0 0 1 -50 -50 v-150 a50 50 0 0 1 50 -50 z" fill="#F4E3C1"/>
+  <circle cx="625" cy="275" r="22" fill="#8E3B2E"/>
+  <circle cx="710" cy="275" r="22" fill="#8E3B2E"/>
+  <circle cx="795" cy="275" r="22" fill="#8E3B2E"/>
+  <!-- Libro abierto -->
+  <path d="M512 560 C420 500 280 490 150 520 V840 C280 810 420 820 512 880 Z" fill="#FBF4E6"/>
+  <path d="M512 560 C604 500 744 490 874 520 V840 C744 810 604 820 512 880 Z" fill="#F1E4C8"/>
+  <path d="M512 560 V880" stroke="#C9B48C" stroke-width="10"/>
+  <g fill="none" stroke="#C9B48C" stroke-width="12" stroke-linecap="round">
+    <path d="M210 600 C300 585 390 590 460 620"/>
+    <path d="M210 670 C300 655 390 660 460 690"/>
+    <path d="M210 740 C300 725 390 730 460 760"/>
+    <path d="M564 620 C634 590 724 585 814 600"/>
+    <path d="M564 690 C634 660 724 655 814 670"/>
+  </g>
+  <!-- Marcapáginas -->
+  <path d="M700 545 h70 v350 l-35 -40 l-35 40 z" fill="#D9A441"/>
+</svg>

@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Tertulia">
+<meta name="theme-color" content="#8E3B2E">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Tertulia</title>
+<style>
+  :root {
+    --granate: #8E3B2E;
+    --granate-osc: #6E2A20;
+    --oro: #D9A441;
+    --fondo: #FBF6EE;
+    --tarjeta: #FFFFFF;
+    --texto: #2B211C;
+    --suave: #8A7B70;
+    --linea: #EADFCF;
+    --peligro: #C0392B;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --fondo: #1C1714;
+      --tarjeta: #2A231F;
+      --texto: #F3EADF;
+      --suave: #B3A497;
+      --linea: #3D332D;
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; background: var(--fondo); color: var(--texto);
+    font: 17px/1.4 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif; }
+  body { min-height: 100vh; padding-bottom: env(safe-area-inset-bottom); }
+
+  header {
+    position: sticky; top: 0; z-index: 5;
+    background: var(--granate); color: #fff;
+    padding: calc(env(safe-area-inset-top) + 10px) 16px 12px;
+  }
+  .barra { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  h1 { font-family: Georgia, "Times New Roman", serif; font-size: 30px; margin: 0; font-weight: 600; }
+  .btn-icono { background: rgba(255,255,255,.15); color: #fff; border: 0; border-radius: 50%;
+    width: 38px; height: 38px; font-size: 20px; display: grid; place-items: center; cursor: pointer; }
+  .resumen { font-size: 14px; opacity: .85; margin-top: 2px; }
+  .buscar { margin-top: 10px; width: 100%; border: 0; border-radius: 10px; padding: 9px 12px;
+    font-size: 16px; background: rgba(255,255,255,.95); color: #2B211C; }
+
+  .filtros { display: flex; gap: 8px; padding: 12px 16px 4px; overflow-x: auto; }
+  .chip { border: 1px solid var(--linea); background: var(--tarjeta); color: var(--texto);
+    border-radius: 999px; padding: 6px 14px; font-size: 15px; white-space: nowrap; cursor: pointer; }
+  .chip.activo { background: var(--granate); border-color: var(--granate); color: #fff; }
+
+  main { padding: 4px 16px 110px; }
+  .grupo { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em;
+    color: var(--suave); margin: 18px 4px 6px; }
+  .libro { background: var(--tarjeta); border-radius: 14px; padding: 12px 14px; margin-bottom: 10px;
+    box-shadow: 0 1px 2px rgba(0,0,0,.06); cursor: pointer; display: flex; gap: 12px; align-items: flex-start; }
+  .lomo { width: 6px; align-self: stretch; border-radius: 3px; background: var(--granate); flex: none; }
+  .lomo.pendiente { background: var(--oro); }
+  .libro .info { flex: 1; min-width: 0; }
+  .libro .titulo { font-family: Georgia, serif; font-size: 18px; font-weight: 600; }
+  .libro .autor { color: var(--suave); font-size: 15px; }
+  .libro .meta { font-size: 13px; color: var(--suave); margin-top: 4px; display: flex; gap: 10px; flex-wrap: wrap; }
+  .etiqueta { background: var(--linea); color: var(--texto); border-radius: 6px; padding: 1px 7px; font-size: 12px; }
+  .estrellas { color: var(--oro); letter-spacing: 1px; }
+  .vacio { text-align: center; color: var(--suave); padding: 60px 20px; }
+  .vacio .grande { font-size: 54px; }
+
+  .fab { position: fixed; right: 20px; bottom: calc(env(safe-area-inset-bottom) + 20px);
+    width: 60px; height: 60px; border-radius: 50%; border: 0; background: var(--granate); color: #fff;
+    font-size: 32px; box-shadow: 0 4px 14px rgba(0,0,0,.25); cursor: pointer; z-index: 6; }
+
+  /* Hoja deslizante (formulario y ajustes) */
+  .velo { position: fixed; inset: 0; background: rgba(0,0,0,.35); z-index: 20; display: none; }
+  .hoja { position: fixed; left: 0; right: 0; bottom: 0; top: calc(env(safe-area-inset-top) + 24px);
+    background: var(--fondo); border-radius: 16px 16px 0 0; z-index: 21; display: none;
+    flex-direction: column; animation: subir .25s ease-out; }
+  .hoja.abierta, .velo.abierto { display: flex; }
+  @keyframes subir { from { transform: translateY(40px); opacity: .4; } to { transform: none; opacity: 1; } }
+  .hoja-cab { display: flex; justify-content: space-between; align-items: center;
+    padding: 14px 16px; border-bottom: 1px solid var(--linea); }
+  .hoja-cab h2 { font-size: 17px; margin: 0; }
+  .enlace { background: none; border: 0; color: var(--granate); font-size: 17px; cursor: pointer; padding: 4px; }
+  @media (prefers-color-scheme: dark) { .enlace { color: #E7A08F; } }
+  .enlace.fuerte { font-weight: 600; }
+  .hoja-cuerpo { overflow-y: auto; padding: 16px 16px calc(env(safe-area-inset-bottom) + 30px); flex: 1; }
+
+  .campo { background: var(--tarjeta); border-radius: 12px; padding: 4px 14px; margin-bottom: 14px; }
+  .fila { display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 10px 0; border-bottom: 1px solid var(--linea); }
+  .fila:last-child { border-bottom: 0; }
+  .fila label { color: var(--suave); font-size: 15px; flex: none; }
+  .fila input, .fila textarea { border: 0; background: transparent; color: var(--texto); font: inherit;
+    text-align: right; flex: 1; min-width: 0; outline: none; }
+  .fila input[type=date] { text-align: right; -webkit-appearance: none; appearance: none; min-height: 24px; }
+  .fila.columna { flex-direction: column; align-items: stretch; }
+  .fila.columna textarea { text-align: left; min-height: 140px; resize: vertical; margin-top: 6px; }
+  .valorar { display: flex; gap: 6px; }
+  .valorar button { background: none; border: 0; font-size: 28px; color: var(--linea); cursor: pointer; padding: 0; }
+  .valorar button.on { color: var(--oro); }
+  .boton-ancho { width: 100%; padding: 14px; border-radius: 12px; border: 0; font-size: 17px;
+    background: var(--tarjeta); color: var(--granate); cursor: pointer; margin-bottom: 12px; }
+  .boton-ancho.peligro { color: var(--peligro); }
+  .nota { font-size: 14px; color: var(--suave); margin: 0 4px 18px; }
+  .aviso { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 96px); transform: translateX(-50%);
+    background: rgba(40,30,25,.92); color: #fff; padding: 10px 18px; border-radius: 20px; font-size: 15px;
+    z-index: 40; display: none; }
+  .instalar { margin: 12px 16px 0; background: var(--tarjeta); border-radius: 12px; padding: 12px 14px;
+    font-size: 14px; color: var(--suave); display: none; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="barra">
+    <div>
+      <h1>Tertulia</h1>
+      <div class="resumen" id="resumen"></div>
+    </div>
+    <button class="btn-icono" id="btnAjustes" aria-label="Ajustes">⚙︎</button>
+  </div>
+  <input class="buscar" id="buscar" type="search" placeholder="Buscar título, autor o tema" autocomplete="off">
+</header>
+
+<div class="instalar" id="instalar">
+  Para tener Tertulia como una app: pulsa <b>Compartir</b> (el cuadrado con la flecha) y luego
+  <b>Añadir a pantalla de inicio</b>. Ábrela siempre desde ese icono.
+</div>
+
+<div class="filtros" id="filtros">
+  <button class="chip activo" data-f="todos">Todos</button>
+  <button class="chip" data-f="pendientes">Pendientes de tertulia</button>
+  <button class="chip" data-f="comentados">Comentados</button>
+</div>
+
+<main id="lista"></main>
+
+<button class="fab" id="btnNuevo" aria-label="Añadir libro">+</button>
+
+<div class="velo" id="velo"></div>
+
+<!-- Formulario de libro -->
+<section class="hoja" id="hojaLibro" aria-modal="true">
+  <div class="hoja-cab">
+    <button class="enlace" id="btnCancelar">Cancelar</button>
+    <h2 id="tituloHoja">Nuevo libro</h2>
+    <button class="enlace fuerte" id="btnGuardar">Guardar</button>
+  </div>
+  <div class="hoja-cuerpo">
+    <div class="campo">
+      <div class="fila"><label for="fTitulo">Título</label><input id="fTitulo" autocapitalize="sentences" placeholder="Obligatorio"></div>
+      <div class="fila"><label for="fAutor">Autor</label><input id="fAutor" autocapitalize="words" placeholder="Nombre"></div>
+      <div class="fila"><label for="fTema">Tema</label><input id="fTema" list="temas" autocapitalize="sentences" placeholder="Novela, historia…"></div>
+    </div>
+    <datalist id="temas"></datalist>
+
+    <div class="campo">
+      <div class="fila"><label for="fRecogida">Recogido</label><input id="fRecogida" type="date"></div>
+      <div class="fila"><label for="fTertulia">Tertulia</label><input id="fTertulia" type="date"></div>
+    </div>
+
+    <div class="campo">
+      <div class="fila"><label>Valoración</label><div class="valorar" id="fValorar"></div></div>
+    </div>
+
+    <div class="campo">
+      <div class="fila columna"><label for="fComentario">Comentario</label>
+        <textarea id="fComentario" placeholder="Qué te pareció, qué se dijo en la tertulia…"></textarea></div>
+    </div>
+
+    <button class="boton-ancho peligro" id="btnBorrar">Borrar este libro</button>
+  </div>
+</section>
+
+<!-- Ajustes y copias de seguridad -->
+<section class="hoja" id="hojaAjustes" aria-modal="true">
+  <div class="hoja-cab">
+    <span style="width:70px"></span>
+    <h2>Ajustes</h2>
+    <button class="enlace fuerte" id="btnCerrarAjustes" style="width:70px;text-align:right">Listo</button>
+  </div>
+  <div class="hoja-cuerpo">
+    <p class="nota">Los libros se guardan solo en este iPhone. Haz una copia de vez en cuando y
+      guárdala en Archivos o envíatela por WhatsApp o correo.</p>
+    <button class="boton-ancho" id="btnExportar">Hacer copia de seguridad</button>
+    <button class="boton-ancho" id="btnImportar">Recuperar desde una copia</button>
+    <input type="file" id="ficheroImportar" accept=".json,application/json" hidden>
+    <p class="nota" id="infoDatos"></p>
+  </div>
+</section>
+
+<div class="aviso" id="aviso"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const CLAVE = 'tertulia.libros.v1';
+  const $ = (id) => document.getElementById(id);
+
+  // ---------- Datos ----------
+  let libros = cargar();
+  let filtro = 'todos';
+  let editandoId = null;
+  let valoracion = 0;
+
+  function cargar() {
+    try {
+      const datos = JSON.parse(localStorage.getItem(CLAVE) || '[]');
+      return Array.isArray(datos) ? datos : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function guardarTodo() {
+    try {
+      localStorage.setItem(CLAVE, JSON.stringify(libros));
+      return true;
+    } catch (e) {
+      avisar('No se pudo guardar. Haz una copia de seguridad.');
+      return false;
+    }
+  }
+
+  // Pide a iOS que no borre los datos por falta de espacio.
+  if (navigator.storage && navigator.storage.persist) {
+    navigator.storage.persist().catch(() => {});
+  }
+
+  const nuevoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const hoyISO = () => {
+    const d = new Date();
+    return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  };
+
+  function esPendiente(l) {
+    return !l.tertulia || l.tertulia > hoyISO();
+  }
+
+  function fechaBonita(iso) {
+    if (!iso) return '';
+    const [a, m, d] = iso.split('-').map(Number);
+    return new Date(a, m - 1, d).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+
+  function escapar(t) {
+    return String(t ?? '').replace(/[&<>"']/g, (c) =>
+      ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  const sinAcentos = (t) => String(t ?? '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+
+  // ---------- Lista ----------
+  function pintar() {
+    const q = sinAcentos($('buscar').value.trim());
+    let visibles = libros.filter((l) => {
+      if (filtro === 'pendientes' && !esPendiente(l)) return false;
+      if (filtro === 'comentados' && esPendiente(l)) return false;
+      if (!q) return true;
+      return sinAcentos(`${l.titulo} ${l.autor} ${l.tema} ${l.comentario}`).includes(q);
+    });
+
+    const fechaOrden = (l) => l.tertulia || l.recogida || (l.creado || '').slice(0, 10);
+    visibles.sort((a, b) => fechaOrden(b).localeCompare(fechaOrden(a)));
+
+    const anioActual = String(new Date().getFullYear());
+    const esteAnio = libros.filter((l) => (l.tertulia || l.recogida || '').startsWith(anioActual)).length;
+    $('resumen').textContent = libros.length
+      ? `${libros.length} ${libros.length === 1 ? 'libro' : 'libros'} · ${esteAnio} en ${anioActual}`
+      : 'Tu club de lectura';
+
+    const lista = $('lista');
+    if (!visibles.length) {
+      lista.innerHTML = libros.length
+        ? `<div class="vacio"><div class="grande">🔍</div>No hay libros que coincidan.</div>`
+        : `<div class="vacio"><div class="grande">📖</div>Aún no hay libros.<br>Pulsa <b>+</b> para añadir el primero.</div>`;
+      return;
+    }
+
+    let html = '';
+    let grupoActual = null;
+    for (const l of visibles) {
+      const grupo = esPendiente(l) ? 'Pendientes de tertulia' : (fechaOrden(l).slice(0, 4) || 'Sin fecha');
+      if (grupo !== grupoActual) {
+        html += `<div class="grupo">${escapar(grupo)}</div>`;
+        grupoActual = grupo;
+      }
+      const estrellas = l.valoracion ? '★'.repeat(l.valoracion) : '';
+      const meta = [];
+      if (l.tertulia) meta.push(`💬 ${fechaBonita(l.tertulia)}`);
+      else if (l.recogida) meta.push(`📚 ${fechaBonita(l.recogida)}`);
+      if (estrellas) meta.push(`<span class="estrellas">${estrellas}</span>`);
+      if (l.tema) meta.push(`<span class="etiqueta">${escapar(l.tema)}</span>`);
+      html += `
+        <div class="libro" data-id="${escapar(l.id)}">
+          <div class="lomo ${esPendiente(l) ? 'pendiente' : ''}"></div>
+          <div class="info">
+            <div class="titulo">${escapar(l.titulo)}</div>
+            ${l.autor ? `<div class="autor">${escapar(l.autor)}</div>` : ''}
+            ${meta.length ? `<div class="meta">${meta.join('')}</div>` : ''}
+          </div>
+        </div>`;
+    }
+    lista.innerHTML = html;
+  }
+
+  $('lista').addEventListener('click', (e) => {
+    const tarjeta = e.target.closest('.libro');
+    if (tarjeta) abrirLibro(tarjeta.dataset.id);
+  });
+
+  $('buscar').addEventListener('input', pintar);
+
+  $('filtros').addEventListener('click', (e) => {
+    const chip = e.target.closest('.chip');
+    if (!chip) return;
+    filtro = chip.dataset.f;
+    document.querySelectorAll('.chip').forEach((c) => c.classList.toggle('activo', c === chip));
+    pintar();
+  });
+
+  // ---------- Hojas ----------
+  function abrirHoja(id) {
+    $('velo').classList.add('abierto');
+    $(id).classList.add('abierta');
+  }
+  function cerrarHojas() {
+    $('velo').classList.remove('abierto');
+    document.querySelectorAll('.hoja').forEach((h) => h.classList.remove('abierta'));
+    editandoId = null;
+  }
+  $('velo').addEventListener('click', cerrarHojas);
+
+  // ---------- Formulario ----------
+  function pintarValoracion() {
+    const cont = $('fValorar');
+    cont.innerHTML = '';
+    for (let i = 1; i <= 5; i++) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = '★';
+      b.className = i <= valoracion ? 'on' : '';
+      b.setAttribute('aria-label', `${i} estrellas`);
+      b.addEventListener('click', () => { valoracion = valoracion === i ? 0 : i; pintarValoracion(); });
+      cont.appendChild(b);
+    }
+  }
+
+  function rellenarTemas() {
+    const temas = [...new Set(libros.map((l) => (l.tema || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'));
+    $('temas').innerHTML = temas.map((t) => `<option value="${escapar(t)}">`).join('');
+  }
+
+  function abrirLibro(id) {
+    const l = id ? libros.find((x) => x.id === id) : null;
+    editandoId = l ? l.id : null;
+    $('tituloHoja').textContent = l ? 'Editar libro' : 'Nuevo libro';
+    $('fTitulo').value = l?.titulo || '';
+    $('fAutor').value = l?.autor || '';
+    $('fTema').value = l?.tema || '';
+    $('fRecogida').value = l?.recogida || (l ? '' : hoyISO());
+    $('fTertulia').value = l?.tertulia || '';
+    $('fComentario').value = l?.comentario || '';
+    valoracion = l?.valoracion || 0;
+    $('btnBorrar').style.display = l ? 'block' : 'none';
+    rellenarTemas();
+    pintarValoracion();
+    abrirHoja('hojaLibro');
+  }
+
+  $('btnNuevo').addEventListener('click', () => abrirLibro(null));
+  $('btnCancelar').addEventListener('click', cerrarHojas);
+
+  $('btnGuardar').addEventListener('click', () => {
+    const titulo = $('fTitulo').value.trim();
+    if (!titulo) {
+      avisar('Escribe al menos el título');
+      $('fTitulo').focus();
+      return;
+    }
+    const ahora = new Date().toISOString();
+    const datos = {
+      titulo,
+      autor: $('fAutor').value.trim(),
+      tema: $('fTema').value.trim(),
+      recogida: $('fRecogida').value,
+      tertulia: $('fTertulia').value,
+      valoracion,
+      comentario: $('fComentario').value.trim(),
+      modificado: ahora
+    };
+    if (editandoId) {
+      const i = libros.findIndex((x) => x.id === editandoId);
+      if (i >= 0) libros[i] = { ...libros[i], ...datos };
+    } else {
+      libros.push({ id: nuevoId(), creado: ahora, ...datos });
+    }
+    if (guardarTodo()) {
+      cerrarHojas();
+      pintar();
+      avisar('Guardado');
+    }
+  });
+
+  $('btnBorrar').addEventListener('click', () => {
+    const l = libros.find((x) => x.id === editandoId);
+    if (!l) return;
+    if (!confirm(`¿Borrar «${l.titulo}»? No se puede deshacer.`)) return;
+    libros = libros.filter((x) => x.id !== editandoId);
+    guardarTodo();
+    cerrarHojas();
+    pintar();
+    avisar('Libro borrado');
+  });
+
+  // ---------- Copias de seguridad ----------
+  $('btnAjustes').addEventListener('click', () => {
+    $('infoDatos').textContent = `Libros guardados en este iPhone: ${libros.length}.`;
+    abrirHoja('hojaAjustes');
+  });
+  $('btnCerrarAjustes').addEventListener('click', cerrarHojas);
+
+  $('btnExportar').addEventListener('click', async () => {
+    const copia = JSON.stringify({ app: 'Tertulia', version: 1, fecha: new Date().toISOString(), libros }, null, 2);
+    const nombre = `Tertulia-copia-${hoyISO()}.json`;
+    const fichero = new File([copia], nombre, { type: 'application/json' });
+    try {
+      if (navigator.canShare && navigator.canShare({ files: [fichero] })) {
+        await navigator.share({ files: [fichero], title: 'Copia de Tertulia' });
+        return;
+      }
+    } catch (e) {
+      if (e && e.name === 'AbortError') return; // cancelado por el usuario
+    }
+    const url = URL.createObjectURL(fichero);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = nombre;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  });
+
+  $('btnImportar').addEventListener('click', () => $('ficheroImportar').click());
+
+  $('ficheroImportar').addEventListener('change', async (e) => {
+    const f = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!f) return;
+    try {
+      const datos = JSON.parse(await f.text());
+      const entrantes = Array.isArray(datos) ? datos : datos.libros;
+      if (!Array.isArray(entrantes)) throw new Error('formato');
+      const validos = entrantes
+        .filter((l) => l && typeof l.titulo === 'string' && l.titulo.trim())
+        .map((l) => ({
+          id: String(l.id || nuevoId()),
+          titulo: String(l.titulo).trim(),
+          autor: String(l.autor || ''),
+          tema: String(l.tema || ''),
+          recogida: /^\d{4}-\d{2}-\d{2}$/.test(l.recogida || '') ? l.recogida : '',
+          tertulia: /^\d{4}-\d{2}-\d{2}$/.test(l.tertulia || '') ? l.tertulia : '',
+          valoracion: Math.max(0, Math.min(5, parseInt(l.valoracion, 10) || 0)),
+          comentario: String(l.comentario || ''),
+          creado: l.creado || new Date().toISOString(),
+          modificado: l.modificado || new Date().toISOString()
+        }));
+      if (!validos.length) throw new Error('vacío');
+
+      // Fusiona: los libros de la copia sustituyen a los que tienen el mismo id; el resto se añade.
+      const porId = new Map(libros.map((l) => [l.id, l]));
+      validos.forEach((l) => porId.set(l.id, l));
+      const resultado = [...porId.values()];
+      if (!confirm(`La copia tiene ${validos.length} libros. Tras recuperarla tendrás ${resultado.length}. ¿Continuar?`)) return;
+      libros = resultado;
+      guardarTodo();
+      cerrarHojas();
+      pintar();
+      avisar('Copia recuperada');
+    } catch (err) {
+      avisar('Ese archivo no es una copia válida de Tertulia');
+    }
+  });
+
+  // ---------- Avisos ----------
+  let temporizador;
+  function avisar(texto) {
+    const a = $('aviso');
+    a.textContent = texto;
+    a.style.display = 'block';
+    clearTimeout(temporizador);
+    temporizador = setTimeout(() => { a.style.display = 'none'; }, 2200);
+  }
+
+  // ---------- Instalación ----------
+  const instalada = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+  if (!instalada && /iPhone|iPad|iPod/.test(navigator.userAgent)) {
+    $('instalar').style.display = 'block';
+  }
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  }
+
+  pintar();
+})();
+</script>
+</body>
+</html>
